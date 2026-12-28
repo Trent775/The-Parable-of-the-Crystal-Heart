@@ -437,19 +437,16 @@ body::before {
 .cover-frame {
   position: relative;
   z-index: 2;
-  max-width: 660px;
+  max-width: 680px;
   width: 100%;
   text-align: center;
-  padding: 48px 40px;
-  border: 1px solid var(--gold-dim);
-  border-radius: 2px;
-  background: linear-gradient(180deg, rgba(16, 14, 13, 0.64) 0%, rgba(10, 9, 9, 0.78) 100%);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow:
-    inset 0 0 0 4px rgba(11, 10, 10, 0.48),
-    inset 0 0 0 5px rgba(164, 136, 91, 0.14),
-    0 32px 90px rgba(0, 0, 0, 0.78);
+  padding: 44px 28px;
+  border: none;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  margin-top: clamp(120px, 24vh, 240px);
 }
 
 .cover-kicker {
@@ -957,7 +954,7 @@ body::before {
 .chapter-prose {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .chapter-prose p {
@@ -1708,4 +1705,71 @@ body::before {
     opacity: 0.62;
     transform: none;
   }
+}
+
+/* =========================================================
+   Director's Patch: Theatrical Breath, Mural Focus & Scale
+   ========================================================= */
+/* Smooth dim-breath veil between desktop scene transitions */
+.stage::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: #070606;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 30;
+  transition: opacity 260ms var(--ease-soft);
+}
+
+.stage.is-breathing::after {
+  opacity: 0.42;
+}
+
+/* Chapter II: Spotlight focus — dim the other 3 stained-glass windows */
+.mural-card {
+  transition:
+    opacity 360ms var(--ease-soft),
+    filter 360ms var(--ease-soft),
+    border-color 420ms var(--ease-soft),
+    box-shadow 420ms var(--ease-soft);
+}
+
+.murals-grid:hover .mural-card:not(:hover),
+.scene[data-scene-id="ch02"]:has(.mural-line-btn:hover) .mural-card:not(.is-highlighted),
+.scene[data-scene-id="ch02"]:has(.mural-card.is-highlighted) .mural-card:not(.is-highlighted) {
+  opacity: 0.42;
+  filter: brightness(0.68) saturate(0.86);
+}
+
+/* Chapter I & Chapter VIII: Monumental opening & finale presence on desktop */
+@media (min-width: 960px) {
+  .scene[data-scene-id="ch01"] .scene-inner,
+  .scene[data-scene-id="ch08"] .scene-inner {
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.84fr);
+  }
+
+  .scene[data-scene-id="ch01"] .frame-single,
+  .scene[data-scene-id="ch08"] .frame-single {
+    max-height: calc(100vh - 108px);
+  }
+
+  .scene[data-scene-id="ch01"] .visual-stage::before,
+  .scene[data-scene-id="ch08"] .visual-stage::before {
+    width: 132%;
+    height: 124%;
+    opacity: 0.96;
+  }
+}
+
+/* Colophon author credit */
+.colophon-author {
+  display: inline-block;
+  margin-top: 6px;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  color: var(--gold);
 }

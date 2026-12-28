@@ -398,8 +398,22 @@
     }
   }
 
+  let breathTimer = null;
+  function triggerSceneBreath() {
+    if (!isDesktop || !stageEl) return;
+    stageEl.classList.add('is-breathing');
+    if (breathTimer) clearTimeout(breathTimer);
+    breathTimer = setTimeout(() => {
+      stageEl.classList.remove('is-breathing');
+      breathTimer = null;
+    }, 240);
+  }
+
   function goToScene(index, opts = { scrollIntoView: true }) {
     const clamped = Math.max(0, Math.min(SCENES.length - 1, index));
+    if (clamped !== currentIndex && opts.breath !== false) {
+      triggerSceneBreath();
+    }
     currentIndex = clamped;
     const scene = SCENES[clamped];
 
@@ -646,6 +660,32 @@
     closeColophon();
     goToScene(0);
   });
+
+  const shareBtn = document.getElementById('colophon-share');
+  if (shareBtn) {
+    shareBtn.addEventListener('click', async () => {
+      const shareUrl = 'https://trent775.github.io/theatre-of-memory/';
+      const shareData = {
+        title: 'Театр памяти — Притча о хрустальном сердце',
+        text: 'Интерактивная графическая новелла в восьми главах.',
+        url: shareUrl,
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch {}
+      }
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        const prev = shareBtn.textContent;
+        shareBtn.textContent = 'Ссылка скопирована';
+        setTimeout(() => { shareBtn.textContent = prev; }, 2200);
+      } catch {
+        window.prompt('Скопируйте ссылку:', shareUrl);
+      }
+    });
+  }
 
   // Keyboard navigation (Desktop)
   window.addEventListener('keydown', (e) => {
