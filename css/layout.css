@@ -1,0 +1,1711 @@
+/* =========================================================
+   Global Film Grain, Vignette & Atmospheric Canvas Layers
+   ========================================================= */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 45;
+  opacity: 0.034;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+#atmosphere-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 38;
+  mix-blend-mode: screen;
+  opacity: 0.78;
+}
+
+/* Theatrical edge vignette — sits above stage (10) so edges dissolve into obsidian */
+.vignette-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 32;
+  background: radial-gradient(
+    ellipse 78% 72% at 50% 48%,
+    transparent 52%,
+    rgba(6, 5, 5, 0.34) 80%,
+    rgba(5, 4, 4, 0.74) 100%
+  );
+}
+
+/* Reading Progress Hairline */
+.reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 65;
+  background: rgba(164, 136, 91, 0.08);
+  pointer-events: none;
+}
+
+.reading-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+  box-shadow: 0 0 8px rgba(201, 174, 126, 0.45);
+  transition: width 420ms var(--ease-cinema);
+}
+
+/* =========================================================
+   Top Navigation Bar
+   ========================================================= */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--topbar-h);
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 60;
+  background: linear-gradient(to bottom, rgba(11, 10, 10, 0.88) 0%, rgba(11, 10, 10, 0) 100%);
+  pointer-events: none;
+}
+
+.topbar > * {
+  pointer-events: auto;
+}
+
+.brand-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  transition: color var(--dur-ui) var(--ease-soft);
+}
+
+.brand-btn:hover {
+  color: var(--gold-bright);
+}
+
+.brand-dot {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: var(--crimson);
+  box-shadow: 0 0 10px var(--crimson);
+  flex-shrink: 0;
+}
+
+.topbar-chapter-mobile {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  letter-spacing: 0.16em;
+  color: var(--gold-bright);
+  border: 1px solid var(--gold-hairline);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(28, 25, 22, 0.84) 0%, rgba(15, 13, 12, 0.94) 100%);
+  box-shadow: inset 0 1px 0 rgba(237, 230, 214, 0.10), 0 4px 12px rgba(0, 0, 0, 0.45);
+  transition: border-color var(--dur-ui), color var(--dur-ui);
+}
+
+.topbar-chapter-mobile[aria-expanded="true"] {
+  border-color: var(--gold-bright);
+}
+
+.topbar-chapter-chevron {
+  font-size: 0.72rem;
+  opacity: 0.8;
+  transition: transform 240ms var(--ease-soft);
+}
+
+.topbar-chapter-mobile[aria-expanded="true"] .topbar-chapter-chevron {
+  transform: rotate(180deg);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.icon-pill svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.6;
+}
+
+.sound-status-dot {
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--text-muted);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.icon-pill.is-sound-on .sound-status-dot {
+  background: var(--gold-bright);
+  box-shadow: 0 0 8px var(--gold-bright);
+}
+
+/* =========================================================
+   Mobile / Tablet Chapter Index Drawer
+   ========================================================= */
+.mobile-toc {
+  position: fixed;
+  top: calc(58px + 6px);
+  left: 16px;
+  right: 16px;
+  max-width: 380px;
+  margin: 0 auto;
+  padding: 16px 18px;
+  background: linear-gradient(180deg, rgba(20, 18, 16, 0.97) 0%, rgba(12, 11, 10, 0.98) 100%);
+  border: 1px solid var(--gold-dim);
+  border-radius: 2px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    inset 0 1px 0 rgba(237, 230, 214, 0.10),
+    0 24px 60px rgba(0, 0, 0, 0.82);
+  z-index: 70;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 240ms var(--ease-soft), transform 240ms var(--ease-soft);
+}
+
+.mobile-toc.is-open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.mobile-toc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--gold-subtle);
+}
+
+.mobile-toc-title {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+
+.mobile-toc-sub {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.mobile-toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 62vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mobile-toc-btn {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  align-items: baseline;
+  gap: 8px;
+  text-align: left;
+  padding: 9px 10px;
+  border-left: 2px solid transparent;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  color: var(--text-soft);
+  transition: background 180ms, border-color 180ms, color 180ms;
+}
+
+.mobile-toc-btn:hover,
+.mobile-toc-btn.is-active {
+  background: rgba(164, 136, 91, 0.10);
+  border-left-color: var(--gold-bright);
+  color: var(--text-main);
+}
+
+.mobile-toc-roman {
+  font-size: 0.84rem;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+
+.mobile-toc-btn.is-active .mobile-toc-roman {
+  color: var(--gold-bright);
+}
+
+/* =========================================================
+   Audio Mixer Popover (Stone Plaque Surface)
+   ========================================================= */
+.mixer-panel {
+  position: fixed;
+  top: calc(var(--topbar-h) + 4px);
+  right: 28px;
+  width: 284px;
+  padding: 18px 20px;
+  background: linear-gradient(180deg, rgba(22, 19, 17, 0.96) 0%, rgba(12, 11, 10, 0.98) 100%);
+  border: 1px solid var(--gold-dim);
+  border-radius: 2px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  z-index: 70;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 240ms var(--ease-soft), transform 240ms var(--ease-soft);
+  box-shadow:
+    inset 0 1px 0 rgba(237, 230, 214, 0.10),
+    0 22px 54px rgba(0, 0, 0, 0.72);
+}
+
+.mixer-panel.is-open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.mixer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--gold-subtle);
+}
+
+.mixer-title {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+
+.mixer-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 13px;
+}
+
+.mixer-row-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  color: var(--text-soft);
+  letter-spacing: 0.04em;
+}
+
+.mixer-row input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  background: var(--gold-dim);
+  outline: none;
+  cursor: pointer;
+}
+
+.mixer-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: var(--gold-bright);
+  border: 1px solid var(--bg-obsidian);
+}
+
+.mixer-row input[type="range"]::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 1px;
+  background: var(--gold-bright);
+  border: 1px solid var(--bg-obsidian);
+}
+
+.mixer-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--gold-subtle);
+  font-size: 0.76rem;
+  color: var(--text-soft);
+}
+
+.mixer-toggle-row input[type="checkbox"] {
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+.mixer-note {
+  margin: 10px 0 0;
+  font-size: 0.68rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   Main Stage & Cover Scene
+   ========================================================= */
+.stage {
+  position: relative;
+  z-index: 10;
+}
+
+.scene-cover {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 84px 24px 64px;
+  overflow: hidden;
+}
+
+.cover-artwork {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.cover-artwork img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  opacity: 0.44;
+  filter: contrast(1.06) saturate(0.92);
+}
+
+.cover-artwork::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(11, 10, 10, 0.56) 0%,
+    rgba(11, 10, 10, 0.24) 36%,
+    rgba(11, 10, 10, 0.84) 78%,
+    rgba(11, 10, 10, 0.98) 100%
+  );
+}
+
+.cover-frame {
+  position: relative;
+  z-index: 2;
+  max-width: 660px;
+  width: 100%;
+  text-align: center;
+  padding: 48px 40px;
+  border: 1px solid var(--gold-dim);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(16, 14, 13, 0.64) 0%, rgba(10, 9, 9, 0.78) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 0 0 4px rgba(11, 10, 10, 0.48),
+    inset 0 0 0 5px rgba(164, 136, 91, 0.14),
+    0 32px 90px rgba(0, 0, 0, 0.78);
+}
+
+.cover-kicker {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin: 0 0 18px;
+}
+
+.cover-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.35rem, 5.4vw, 4.0rem);
+  line-height: 1.08;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--text-main);
+  background: linear-gradient(180deg, #F5EFE6 0%, #DFD3C0 52%, #B89B6E 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.72));
+  margin: 0 0 20px;
+}
+
+/* Ornamental Divider with Diamond */
+.cover-divider {
+  position: relative;
+  width: 124px;
+  height: 9px;
+  margin: 0 auto 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cover-divider::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.cover-divider span {
+  position: relative;
+  width: 5px;
+  height: 5px;
+  transform: rotate(45deg);
+  background: var(--gold-bright);
+  box-shadow: 0 0 8px rgba(201, 174, 126, 0.55);
+}
+
+.cover-subtitle {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: clamp(1.15rem, 2.2vw, 1.46rem);
+  color: var(--text-soft);
+  margin: 0 0 36px;
+}
+
+.cover-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.cover-resume-wrap {
+  margin-top: 20px;
+}
+
+.cover-resume-btn {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--gold-bright);
+  border-bottom: 1px solid var(--gold-dim);
+  padding-bottom: 2px;
+  transition: color var(--dur-ui), border-color var(--dur-ui);
+}
+
+.cover-resume-btn:hover {
+  color: var(--text-main);
+  border-bottom-color: var(--gold-bright);
+}
+
+/* =========================================================
+   Chapter Spread Layouts
+   ========================================================= */
+.scene-chapter {
+  position: relative;
+  display: grid;
+  align-items: center;
+  --halo-color: rgba(164, 136, 91, 0.12);
+  --halo-opacity: 0.65;
+}
+
+.scene-chapter[data-tone="slate"] {
+  --halo-color: rgba(110, 132, 162, 0.15);
+  --halo-opacity: 0.82;
+}
+
+.scene-chapter[data-tone="crimson"] {
+  --halo-color: rgba(138, 28, 36, 0.22);
+  --halo-opacity: 0.9;
+}
+
+.scene-chapter[data-tone="gold"] {
+  --halo-color: rgba(201, 174, 126, 0.18);
+  --halo-opacity: 0.88;
+}
+
+.scene-inner {
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.88fr);
+  gap: clamp(28px, 4.5vw, 72px);
+  align-items: center;
+  padding: calc(var(--topbar-h) + 12px) 92px 48px 52px;
+}
+
+/* Visual Stage with Subtle Ambient Halo */
+.visual-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.visual-stage::before {
+  content: '';
+  position: absolute;
+  width: 120%;
+  height: 112%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--halo-color) 0%, transparent 66%);
+  opacity: var(--halo-opacity);
+  pointer-events: none;
+  z-index: 0;
+  filter: blur(20px);
+}
+
+.visual-stage > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Recessed Architectural Gallery Frame */
+.frame-box {
+  position: relative;
+  padding: 5px;
+  border: 1px solid var(--gold-dim);
+  border-radius: 2px;
+  background: linear-gradient(155deg, #1A1715 0%, #090808 100%);
+  overflow: hidden;
+  cursor: zoom-in;
+  transition:
+    border-color 420ms var(--ease-soft),
+    box-shadow 420ms var(--ease-soft),
+    transform 420ms var(--ease-cinema);
+  box-shadow:
+    inset 0 1px 0 rgba(237, 230, 214, 0.10),
+    0 26px 76px rgba(0, 0, 0, 0.82);
+}
+
+/* Soft dark inner rim so bright stone artwork edges melt into obsidian */
+.frame-box::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  z-index: 2;
+  box-shadow:
+    inset 0 0 28px rgba(7, 6, 6, 0.62),
+    inset 0 0 0 1px rgba(164, 136, 91, 0.14);
+}
+
+.frame-box:hover {
+  border-color: var(--gold-bright);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 224, 0.16),
+    0 28px 82px rgba(0, 0, 0, 0.88),
+    0 0 28px rgba(164, 136, 91, 0.16);
+}
+
+/* Chiseled square zoom indicator */
+.frame-box::after {
+  content: '⤢';
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 3;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(28, 24, 21, 0.86) 0%, rgba(12, 10, 9, 0.94) 100%);
+  border: 1px solid var(--gold-dim);
+  color: var(--gold-bright);
+  font-size: 0.78rem;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 260ms var(--ease-soft), transform 260ms var(--ease-soft);
+  pointer-events: none;
+}
+
+.frame-box:hover::after {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.frame-single {
+  max-height: calc(100vh - 136px);
+  aspect-ratio: 3 / 4;
+  width: auto;
+  max-width: 100%;
+}
+
+.frame-single img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* =========================================================
+   Chapter II: 2x2 Leaded Stained-Glass Murals (Viewport-Safe)
+   ========================================================= */
+.murals-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 540px, calc((100vh - 156px) * 0.72));
+  padding: 12px;
+  background: radial-gradient(ellipse at 50% 45%, rgba(201, 174, 126, 0.12), rgba(10, 9, 8, 0.94) 72%);
+  border: 1px solid #2b241d;
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 1px rgba(164, 136, 91, 0.22),
+    0 28px 80px rgba(0, 0, 0, 0.86),
+    0 0 42px rgba(201, 174, 126, 0.10);
+}
+
+.mural-card {
+  position: relative;
+  padding: 3px;
+  aspect-ratio: 3 / 4;
+  border-color: #302820;
+}
+
+.mural-card::before {
+  inset: 3px;
+  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.65);
+}
+
+.mural-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 650ms var(--ease-cinema), filter 400ms var(--ease-soft);
+}
+
+.mural-card:hover img,
+.mural-card.is-highlighted img {
+  transform: scale(1.035);
+  filter: brightness(1.08);
+}
+
+.mural-card.is-highlighted {
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 28px rgba(201, 174, 126, 0.28), 0 16px 36px rgba(0, 0, 0, 0.78);
+}
+
+.mural-label {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  bottom: 3px;
+  z-index: 3;
+  padding: 20px 10px 8px;
+  background: linear-gradient(to top, rgba(10, 9, 8, 0.90) 0%, rgba(10, 9, 8, 0.45) 55%, transparent 100%);
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+  opacity: 0;
+  transition: opacity 280ms var(--ease-soft);
+  pointer-events: none;
+}
+
+.mural-card:hover .mural-label,
+.mural-card.is-highlighted .mural-label {
+  opacity: 1;
+}
+
+/* =========================================================
+   Chapter III: Equal-Width Editorial Cinema Stack
+   ========================================================= */
+.frames-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100%, 510px, calc((100vh - 156px) * 0.68));
+}
+
+.frames-stack .frame-box {
+  width: 100%;
+}
+
+.frames-stack .frame-top-macro {
+  aspect-ratio: 5 / 4;
+}
+
+.frames-stack .frame-top-macro img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.frames-stack .frame-wide {
+  aspect-ratio: 16 / 9;
+}
+
+.frames-stack .frame-wide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scene[data-scene-id="ch03"] .frame-box {
+  box-shadow:
+    inset 0 1px 0 rgba(237, 230, 214, 0.08),
+    0 24px 72px rgba(0, 0, 0, 0.86),
+    0 0 36px rgba(138, 28, 36, 0.22);
+}
+
+/* =========================================================
+   Chapter V· (ch05b): Centered Theatrical Portrait Diptych
+   ========================================================= */
+.scene-diptych .scene-inner-diptych {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 2.8vh, 30px);
+  padding: calc(var(--topbar-h) + 12px) 92px 44px 52px;
+}
+
+.diptych-stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.diptych-pair {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 2.4vw, 28px);
+  width: min(100%, 740px, calc((100vh - 285px) * 1.44));
+}
+
+/* Subtle gold vertical axis between Reaper (left) and Hope (right) */
+.diptych-pair::before {
+  content: '';
+  position: absolute;
+  top: 8%;
+  bottom: 8%;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, transparent, var(--gold-dim), transparent);
+  pointer-events: none;
+}
+
+.diptych-card {
+  aspect-ratio: 3 / 4;
+  width: 100%;
+}
+
+.diptych-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.diptych-story {
+  text-align: center;
+  align-items: center;
+  max-width: 740px;
+}
+
+.diptych-story .chapter-meta {
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.diptych-story .chapter-meta::before {
+  content: '';
+  width: 44px;
+  height: 1px;
+  background: linear-gradient(270deg, var(--gold-dim), transparent);
+}
+
+.diptych-story .chapter-roman {
+  padding-left: 0.24em;
+}
+
+.diptych-story .chapter-diamond {
+  display: none;
+}
+
+.diptych-story .chapter-line {
+  width: 44px;
+}
+
+.diptych-story .chapter-title {
+  font-size: clamp(1.45rem, 2.3vw, 1.95rem);
+  margin-bottom: 12px;
+}
+
+.diptych-story .chapter-prose p {
+  text-wrap: balance;
+}
+
+.diptych-story .voice-control {
+  align-self: center;
+  margin-top: 18px;
+}
+
+/* =========================================================
+   Editorial Text Column & Book Typography
+   ========================================================= */
+.story-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 520px;
+}
+
+.chapter-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.chapter-roman {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.24em;
+  color: var(--gold-bright);
+}
+
+.chapter-line {
+  position: relative;
+  width: 52px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold-dim), transparent);
+}
+
+.chapter-diamond {
+  width: 4px;
+  height: 4px;
+  transform: rotate(45deg);
+  background: var(--gold);
+  opacity: 0.85;
+}
+
+.chapter-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.48rem, 2.35vw, 2.08rem);
+  line-height: 1.18;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--text-main);
+  background: linear-gradient(180deg, #F3ECE2 0%, #D9CBB5 58%, #AE9162 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 12px rgba(0, 0, 0, 0.65));
+  margin: 0 0 24px;
+}
+
+.chapter-prose {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chapter-prose p {
+  margin: 0;
+  font-size: clamp(0.98rem, 1.12vw, 1.07rem);
+  line-height: 1.8;
+  text-wrap: pretty;
+  color: var(--text-soft);
+}
+
+/* Compact Chiseled Stone Plaque Drop Cap (2 lines high, consistent across chapters) */
+.chapter-prose p.drop-cap::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2.35rem;
+  line-height: 1;
+  margin: 4px 12px 2px 0;
+  padding: 7px 11px 5px;
+  color: var(--gold-bright);
+  background: linear-gradient(180deg, rgba(36, 31, 26, 0.94) 0%, rgba(16, 14, 12, 0.98) 100%);
+  border: 1px solid rgba(186, 156, 106, 0.48);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 1px 0 rgba(237, 230, 214, 0.16),
+    inset 0 -1px 3px rgba(0, 0, 0, 0.65),
+    0 6px 16px rgba(0, 0, 0, 0.6);
+  text-shadow: 0 1px 8px rgba(201, 174, 126, 0.28);
+}
+
+.chapter-prose p.lead-italic {
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: clamp(1.26rem, 1.65vw, 1.50rem);
+  line-height: 1.56;
+  color: var(--text-main);
+}
+
+.chapter-prose p.epilogue-coda {
+  margin-top: 10px;
+  padding-top: 20px;
+  border-top: 1px solid var(--gold-subtle);
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: clamp(1.28rem, 1.7vw, 1.52rem);
+  line-height: 1.6;
+  color: var(--gold-bright);
+}
+
+/* Interactive Mural List (Chapter II) */
+.mural-lines {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mural-line-btn {
+  width: 100%;
+  text-align: left;
+  padding: 9px 14px;
+  border-left: 2px solid var(--gold-dim);
+  background: rgba(164, 136, 91, 0.035);
+  font-size: clamp(0.92rem, 1.04vw, 0.99rem);
+  line-height: 1.55;
+  color: var(--text-soft);
+  transition:
+    border-color 240ms,
+    background 240ms,
+    color 240ms,
+    padding-left 260ms var(--ease-cinema);
+}
+
+.mural-line-btn:hover,
+.mural-line-btn.is-highlighted {
+  border-left-color: var(--gold-bright);
+  background: rgba(164, 136, 91, 0.11);
+  color: var(--text-main);
+  padding-left: 18px;
+}
+
+.chapter-prose p.mural-hint {
+  margin: 4px 0 0;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: 0.96rem;
+  line-height: 1.48;
+  letter-spacing: 0.015em;
+  text-transform: none;
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   Voice Control & Epilogue Actions
+   ========================================================= */
+.voice-control {
+  margin-top: 26px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  align-self: flex-start;
+  padding: 9px 18px 9px 14px;
+  color: var(--text-soft);
+  font-size: 0.75rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  position: relative;
+  overflow: hidden;
+}
+
+.voice-control::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: var(--voice-progress, 0%);
+  background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+  transition: width 220ms linear;
+  pointer-events: none;
+}
+
+.voice-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 14px;
+}
+
+.epilogue-actions {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+/* =========================================================
+   Desktop Navigation Rail & Controls
+   ========================================================= */
+.chapter-rail {
+  position: fixed;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  z-index: 55;
+}
+
+.rail-dot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  transition: color 240ms var(--ease-soft);
+}
+
+.rail-dot .rail-pip {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  border: 1px solid var(--gold-dim);
+  background: transparent;
+  transition: transform 260ms var(--ease-cinema), background 260ms, border-color 260ms;
+}
+
+.rail-dot:hover {
+  color: var(--text-main);
+}
+
+.rail-dot.is-active {
+  color: var(--gold-bright);
+}
+
+.rail-dot.is-active .rail-pip {
+  background: var(--gold-bright);
+  border-color: var(--gold-bright);
+  transform: rotate(45deg) scale(1.25);
+  box-shadow: 0 0 10px var(--gold);
+}
+
+.desktop-nav-controls {
+  position: fixed;
+  right: 28px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 55;
+}
+
+.nav-arrow {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  color: var(--text-soft);
+  backdrop-filter: blur(8px);
+}
+
+.nav-arrow:disabled {
+  opacity: 0.26;
+  cursor: default;
+}
+
+.nav-hint {
+  position: fixed;
+  left: 28px;
+  bottom: 28px;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  z-index: 55;
+  opacity: 0.72;
+}
+
+/* =========================================================
+   Lightbox Modal (Unified Stone Plaque Styling)
+   ========================================================= */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(6, 5, 5, 0.96);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 58px 24px calc(28px + env(safe-area-inset-bottom, 0px));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms var(--ease-soft);
+}
+
+.lightbox.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.lightbox-topbar {
+  position: fixed;
+  top: 18px;
+  left: 24px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.lightbox-topbar > * {
+  pointer-events: auto;
+}
+
+.lightbox-counter {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.2em;
+  color: var(--gold-bright);
+  opacity: 0.85;
+}
+
+.lightbox-stage {
+  position: relative;
+  max-width: min(92vw, 1180px);
+  max-height: 78vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-stage img {
+  max-width: 100%;
+  max-height: 76vh;
+  padding: 5px;
+  background: #0A0908;
+  border: 1px solid var(--gold-dim);
+  border-radius: 2px;
+  box-shadow: 0 32px 96px rgba(0, 0, 0, 0.92);
+  transform: scale(0.96);
+  transition: transform 380ms var(--ease-cinema), opacity 220ms var(--ease-soft);
+}
+
+.lightbox.is-open .lightbox-stage img {
+  transform: scale(1);
+}
+
+.lightbox-stage img.is-switching {
+  opacity: 0.2;
+}
+
+.lightbox-caption {
+  margin: 18px 0 0;
+  max-width: 680px;
+  text-align: center;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: clamp(1.06rem, 1.8vw, 1.22rem);
+  line-height: 1.5;
+  color: var(--text-soft);
+  text-wrap: pretty;
+}
+
+.lightbox-close {
+  width: 42px;
+  height: 42px;
+  font-size: 1.3rem;
+  display: grid;
+  place-items: center;
+  color: var(--text-main);
+}
+
+.lightbox-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  color: var(--text-main);
+  font-size: 1.15rem;
+  display: grid;
+  place-items: center;
+}
+
+.lightbox-prev { left: 20px; }
+.lightbox-next { right: 20px; }
+.lightbox-nav.is-hidden { display: none; }
+
+/* =========================================================
+   Closing Cover / Colophon (Unified Warm Obsidian & Gold)
+   ========================================================= */
+.colophon-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms var(--ease-cinema);
+  background: #0B0A0A;
+}
+
+.colophon-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.colophon-backdrop {
+  position: absolute;
+  inset: 0;
+  opacity: 0.30;
+  filter: blur(5px) saturate(0.85);
+}
+
+.colophon-backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 26%;
+}
+
+.colophon-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(11, 10, 10, 0.35), rgba(11, 10, 10, 0.92) 85%);
+}
+
+.colophon-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 560px;
+  padding: 46px 40px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(18, 16, 14, 0.86) 0%, rgba(11, 10, 9, 0.94) 100%);
+  border: 1px solid var(--gold-dim);
+  border-radius: 2px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 0 0 4px rgba(11, 10, 10, 0.45),
+    inset 0 0 0 5px rgba(164, 136, 91, 0.14),
+    0 32px 90px rgba(0, 0, 0, 0.85);
+}
+
+.colophon-quote {
+  margin: 20px 0 16px;
+  font-family: var(--font-body);
+  font-style: italic;
+  font-size: clamp(1.22rem, 2.2vw, 1.46rem);
+  line-height: 1.62;
+  color: var(--gold-bright);
+}
+
+.colophon-meta {
+  margin: 0 0 28px;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   Chiseled Stone Plaques — Unified Tactile Button System
+   ========================================================= */
+.btn-primary,
+.btn-ghost,
+.voice-control,
+.icon-pill,
+.nav-arrow,
+.lightbox-close,
+.lightbox-nav {
+  border-radius: 2px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 28px;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-main);
+  background: linear-gradient(180deg, rgba(48, 40, 32, 0.95) 0%, rgba(23, 19, 16, 0.98) 100%);
+  border: 1px solid rgba(186, 156, 106, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(237, 230, 214, 0.22),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.65),
+    0 8px 22px rgba(0, 0, 0, 0.62);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  transition:
+    transform 140ms var(--ease-soft),
+    border-color 220ms var(--ease-soft),
+    box-shadow 220ms var(--ease-soft),
+    background 220ms var(--ease-soft),
+    color 220ms var(--ease-soft);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(180deg, rgba(66, 55, 43, 0.97) 0%, rgba(31, 26, 21, 0.98) 100%);
+  border-color: var(--gold-bright);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 224, 0.28),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.65),
+    0 10px 28px rgba(0, 0, 0, 0.72),
+    0 0 18px rgba(201, 174, 126, 0.18);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(1px) scale(0.985);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.85),
+    0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.btn-ghost {
+  padding: 13px 22px;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, rgba(28, 25, 23, 0.80) 0%, rgba(16, 14, 13, 0.92) 100%);
+  border: 1px solid rgba(164, 136, 91, 0.28);
+  color: var(--text-soft);
+  box-shadow:
+    inset 0 1px 0 rgba(237, 230, 214, 0.10),
+    inset 0 -1px 3px rgba(0, 0, 0, 0.60),
+    0 5px 14px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 140ms var(--ease-soft),
+    border-color 220ms var(--ease-soft),
+    box-shadow 220ms var(--ease-soft),
+    background 220ms var(--ease-soft),
+    color 220ms var(--ease-soft);
+}
+
+.btn-ghost:hover {
+  color: var(--text-main);
+  border-color: var(--gold);
+  background: linear-gradient(180deg, rgba(38, 34, 30, 0.90) 0%, rgba(20, 18, 16, 0.96) 100%);
+  transform: translateY(-1px);
+}
+
+.btn-ghost:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.icon-pill,
+.voice-control,
+.nav-arrow,
+.lightbox-close,
+.lightbox-nav {
+  background: linear-gradient(180deg, rgba(31, 28, 26, 0.90) 0%, rgba(16, 14, 13, 0.96) 100%);
+  border: 1px solid rgba(164, 136, 91, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(237, 230, 214, 0.12),
+    inset 0 -1px 3px rgba(0, 0, 0, 0.68),
+    0 5px 14px rgba(0, 0, 0, 0.50);
+  transition:
+    transform 130ms var(--ease-soft),
+    border-color 220ms var(--ease-soft),
+    box-shadow 220ms var(--ease-soft),
+    background 220ms var(--ease-soft),
+    color 220ms var(--ease-soft),
+    opacity 220ms var(--ease-soft);
+}
+
+.icon-pill:hover,
+.icon-pill.is-active,
+.voice-control:hover,
+.nav-arrow:hover:not(:disabled),
+.lightbox-close:hover,
+.lightbox-nav:hover {
+  border-color: var(--gold-bright);
+  color: var(--text-main);
+  background: linear-gradient(180deg, rgba(44, 38, 33, 0.94) 0%, rgba(22, 19, 17, 0.97) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 224, 0.20),
+    inset 0 -1px 3px rgba(0, 0, 0, 0.70),
+    0 7px 18px rgba(0, 0, 0, 0.62),
+    0 0 14px rgba(164, 136, 91, 0.14);
+}
+
+.icon-pill:hover,
+.voice-control:hover,
+.nav-arrow:hover:not(:disabled),
+.lightbox-close:hover {
+  transform: translateY(-1px);
+}
+
+.icon-pill:active,
+.voice-control:active,
+.nav-arrow:active:not(:disabled),
+.lightbox-close:active {
+  transform: translateY(1px) scale(0.975);
+}
+
+.voice-control.is-playing {
+  background: linear-gradient(180deg, rgba(50, 42, 32, 0.95) 0%, rgba(24, 20, 16, 0.98) 100%);
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 224, 0.22),
+    inset 0 -1px 3px rgba(0, 0, 0, 0.72),
+    0 6px 18px rgba(0, 0, 0, 0.60),
+    0 0 16px rgba(201, 174, 126, 0.16);
+}
+
+/* =========================================================
+   DESKTOP MODE: Full-viewport Cinema Spreads (>= 960px)
+   ========================================================= */
+@media (min-width: 960px) {
+  body.mode-desktop {
+    overflow: hidden;
+    height: 100vh;
+  }
+
+  body.mode-desktop .stage {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  body.mode-desktop .scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--dur-scene) var(--ease-cinema), visibility var(--dur-scene);
+  }
+
+  body.mode-desktop .scene.is-active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 2;
+  }
+}
+
+/* =========================================================
+   MOBILE & TABLET MODE: First-Class Vertical Scrollytelling (< 960px)
+   ========================================================= */
+@media (max-width: 959px) {
+  .topbar {
+    padding: 0 14px;
+    height: 58px;
+    background: rgba(11, 10, 10, 0.90);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--gold-subtle);
+  }
+
+  .reading-progress {
+    top: 58px;
+  }
+
+  .brand-text {
+    display: none;
+  }
+
+  .topbar-chapter-mobile {
+    display: inline-flex;
+  }
+
+  .chapter-rail,
+  .desktop-nav-controls,
+  .nav-hint,
+  .btn-fullscreen {
+    display: none !important;
+  }
+
+  .scene-chapter {
+    min-height: auto;
+    padding: 64px 0 76px;
+    scroll-margin-top: 56px;
+    border-top: 1px solid rgba(164, 136, 91, 0.12);
+  }
+
+  .scene-inner,
+  .scene-diptych .scene-inner-diptych {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    padding: 0 18px;
+  }
+
+  .frame-single {
+    max-height: none;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .murals-grid {
+    width: 100%;
+    max-width: 500px;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  /* On mobile/touch, keep stained-glass labels softly readable without hover */
+  .mural-label {
+    opacity: 0.92;
+    font-size: 0.72rem;
+    padding: 18px 8px 7px;
+  }
+
+  .frames-stack {
+    width: 100%;
+    max-width: 500px;
+  }
+
+  .diptych-pair {
+    width: 100%;
+    max-width: 520px;
+    gap: 10px;
+  }
+
+  .diptych-story {
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .diptych-story .chapter-meta {
+    justify-content: flex-start;
+  }
+
+  .diptych-story .chapter-meta::before {
+    display: none;
+  }
+
+  .diptych-story .chapter-roman {
+    padding-left: 0;
+  }
+
+  .diptych-story .chapter-diamond {
+    display: block;
+  }
+
+  .diptych-story .chapter-prose p {
+    text-wrap: pretty;
+  }
+
+  .diptych-story .voice-control {
+    align-self: flex-start;
+  }
+
+  .story-column {
+    max-width: 100%;
+  }
+
+  .cover-frame {
+    padding: 36px 22px;
+  }
+
+  .colophon-card {
+    padding: 36px 24px;
+  }
+
+  .mixer-panel {
+    top: 64px;
+    right: 14px;
+    width: calc(100vw - 28px);
+    max-width: 320px;
+  }
+
+  .lightbox-nav {
+    top: auto;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    transform: none;
+  }
+
+  .lightbox-prev { left: 18px; }
+  .lightbox-next { right: 18px; }
+  .lightbox-caption {
+    padding: 0 56px;
+  }
+}
+
+/* Touch devices without hover: show subtle zoom cue softly */
+@media (hover: none) {
+  .mural-label {
+    opacity: 0.9;
+  }
+  .frame-box::after {
+    opacity: 0.62;
+    transform: none;
+  }
+}
