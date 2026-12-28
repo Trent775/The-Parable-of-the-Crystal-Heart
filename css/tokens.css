@@ -1,16 +1,23 @@
 /* Optional local offline fonts (uncomment after placing .woff2 into assets/fonts/)
 @font-face {
-  font-family: 'Cormorant Garamond';
-  src: url('../assets/fonts/cormorant-garamond-400.woff2') format('woff2');
+  font-family: 'Yeseva One';
+  src: url('../assets/fonts/yeseva-one-400.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Lora';
-  src: url('../assets/fonts/lora-400.woff2') format('woff2');
+  font-family: 'Philosopher';
+  src: url('../assets/fonts/philosopher-400.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Philosopher';
+  src: url('../assets/fonts/philosopher-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
   font-display: swap;
 }
 */
@@ -88,6 +95,13 @@ button {
   border: none;
   cursor: pointer;
   padding: 0;
+}
+
+/* Guarantee full-surface button hit-testing in Firefox/Safari (no SVG stroke pixel-hunting) */
+button svg,
+button svg *,
+button span {
+  pointer-events: none;
 }
 
 button:focus-visible,

@@ -30,6 +30,11 @@ class AudioOrchestrator {
     this.musicEl = null;
     this.ambienceEl = null;
     this.voiceEl = null;
+    this.voiceSrcNode = null;
+    this.voiceUrl = null;
+    this.voicePaused = false;
+    this.cueEl = null;
+    this.cueSrcNode = null;
     this.voicePlaying = false;
     this.voiceListeners = new Set();
     this.voiceProgressListeners = new Set();
@@ -204,8 +209,9 @@ class AudioOrchestrator {
   }
 
   _notifyVoiceState() {
+    const sceneId = this.currentScene ? this.currentScene.id : null;
     for (const fn of this.voiceListeners) {
-      fn(this.voicePlaying, this.currentScene ? this.currentScene.id : null);
+      fn(this.voicePlaying, sceneId, this.voicePaused);
     }
   }
 
@@ -340,11 +346,11 @@ class AudioOrchestrator {
       return false;
     }
 
-    // On HTTP/HTTPS, check quietly via HEAD first. On file://, attempt direct Audio playback.
     if (!this.isFileProtocol) {
       const exists = await this._checkFile(url);
       if (!exists) {
         this.voicePlaying = false;
+        this.voicePaused = false;
         this._notifyVoiceState();
         return false;
       }
@@ -352,39 +358,54 @@ class AudioOrchestrator {
 
     this.stopVoice();
 
-    const audio = new Audio(url);
+    const audio = new Audio();
+    audio.preload = 'auto';
+    audio.src = url;
+
     if (this.isFileProtocol) {
       audio.volume = this.volumes.voice;
     } else {
-      audio.crossOrigin = 'anonymous';
       const src = this.ctx.createMediaElementSource(audio);
       src.connect(this.buses.voice);
+      this.voiceSrcNode = src;
     }
 
     this.voiceEl = audio;
+    this.voiceUrl = url;
+    this.voicePaused = false;
+
     audio.addEventListener('play', () => {
+      if (this.voiceEl !== audio) return;
       this.voicePlaying = true;
+      this.voicePaused = false;
       this._setDucking(true);
       this._notifyVoiceState();
     });
     audio.addEventListener('timeupdate', () => {
+      if (this.voiceEl !== audio) return;
       if (audio.duration && isFinite(audio.duration) && audio.duration > 0) {
         this._notifyVoiceProgress(audio.currentTime / audio.duration);
       }
     });
     audio.addEventListener('ended', () => {
+      if (this.voiceEl !== audio) return;
       this.voicePlaying = false;
+      this.voicePaused = false;
       this._setDucking(false);
       this._notifyVoiceProgress(0);
       this._notifyVoiceState();
     });
     audio.addEventListener('pause', () => {
+      if (this.voiceEl !== audio) return;
       this.voicePlaying = false;
+      this.voicePaused = !audio.ended && audio.currentTime > 0.05;
       this._setDucking(false);
       this._notifyVoiceState();
     });
     audio.addEventListener('error', () => {
+      if (this.voiceEl !== audio) return;
       this.voicePlaying = false;
+      this.voicePaused = false;
       this._setDucking(false);
       this._notifyVoiceState();
     });
@@ -394,6 +415,7 @@ class AudioOrchestrator {
       return true;
     } catch {
       this.voicePlaying = false;
+      this.voicePaused = false;
       this._setDucking(false);
       this._notifyVoiceState();
       return false;
@@ -402,9 +424,27 @@ class AudioOrchestrator {
 
   async toggleCurrentVoice() {
     if (!this.currentScene || !this.currentScene.voice) return false;
+    if (this.voiceAutoTimer) {
+      clearTimeout(this.voiceAutoTimer);
+      this.voiceAutoTimer = null;
+    }
     if (this.voiceEl && this.voicePlaying) {
       this.voiceEl.pause();
       return false;
+    }
+    if (
+      this.voiceEl &&
+      this.voiceUrl === this.currentScene.voice &&
+      this.voiceEl.paused &&
+      !this.voiceEl.ended &&
+      this.voiceEl.currentTime > 0.05
+    ) {
+      try {
+        await this.voiceEl.play();
+        return true;
+      } catch {
+        // Fall through to fresh playback
+      }
     }
     return this.playVoice(this.currentScene.voice);
   }
@@ -427,13 +467,15 @@ class AudioOrchestrator {
       if (!exists) return false;
     }
 
-    const cue = new Audio(url);
+    const cue = new Audio();
+    cue.preload = 'auto';
+    cue.src = url;
     if (this.isFileProtocol) {
       cue.volume = this.volumes.voice;
     } else {
-      cue.crossOrigin = 'anonymous';
       const src = this.ctx.createMediaElementSource(cue);
       src.connect(this.buses.voice);
+      this.cueSrcNode = src;
     }
 
     this.cueEl = cue;
@@ -464,6 +506,10 @@ class AudioOrchestrator {
       } catch {}
       this.cueEl = null;
     }
+    if (this.cueSrcNode) {
+      try { this.cueSrcNode.disconnect(); } catch {}
+      this.cueSrcNode = null;
+    }
     this._setDucking(false);
     if (resumeChapter && this._pausedVoiceSrc && this.enabled && this.currentScene && this.currentScene.voice) {
       const resumeTime = this._pausedVoiceTime;
@@ -480,18 +526,26 @@ class AudioOrchestrator {
     }
   }
 
-    stopVoice() {
-    if (this.voiceEl) {
+  stopVoice() {
+    const hadVoice = Boolean(this.voiceEl || this.voicePlaying || this.voicePaused);
+    const el = this.voiceEl;
+    this.voiceEl = null;
+    this.voiceUrl = null;
+    this.voicePlaying = false;
+    this.voicePaused = false;
+    if (el) {
       try {
-        this.voiceEl.pause();
-        this.voiceEl.currentTime = 0;
+        el.pause();
+        el.currentTime = 0;
       } catch {}
-      this.voiceEl = null;
     }
+    if (this.voiceSrcNode) {
+      try { this.voiceSrcNode.disconnect(); } catch {}
+      this.voiceSrcNode = null;
+    }
+    this._setDucking(false);
     this._notifyVoiceProgress(0);
-    if (this.voicePlaying) {
-      this.voicePlaying = false;
-      this._setDucking(false);
+    if (hadVoice) {
       this._notifyVoiceState();
     }
   }
@@ -549,9 +603,10 @@ class AudioOrchestrator {
     }
     const ok = await this._checkFile(url);
     if (!ok) return;
-    const el = new Audio(url);
+    const el = new Audio();
     el.loop = true;
-    el.crossOrigin = 'anonymous';
+    el.preload = 'auto';
+    el.src = url;
     const src = this.ctx.createMediaElementSource(el);
     src.connect(this.buses.music);
     this.musicEl = el;
@@ -568,9 +623,10 @@ class AudioOrchestrator {
     }
     const ok = await this._checkFile(url);
     if (!ok) return;
-    const el = new Audio(url);
+    const el = new Audio();
     el.loop = true;
-    el.crossOrigin = 'anonymous';
+    el.preload = 'auto';
+    el.src = url;
     const src = this.ctx.createMediaElementSource(el);
     src.connect(this.buses.ambience);
     this.ambienceEl = el;

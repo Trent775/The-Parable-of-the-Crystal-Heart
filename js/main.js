@@ -21,6 +21,7 @@
   const gallery = new GalleryController(audio);
 
   const STORAGE_KEY = 'theatre_of_memory_state_v1';
+  const CANONICAL_URL = 'https://trent775.github.io/The-Parable-of-the-Crystal-Heart/';
   let currentIndex = 0;
   let isDesktop = window.innerWidth >= 960;
   let wheelLock = false;
@@ -238,8 +239,16 @@
       `;
     } else {
       proseHtml = scene.paragraphs.map((p, i) => {
-        const cls = [p.className || '', 'reveal-item', `reveal-delay-${Math.min(i + 2, 4)}`].filter(Boolean).join(' ');
-        return `<p class="${cls}">${p.text}</p>`;
+        const isDrop = p.className === 'drop-cap';
+        const baseClass = isDrop ? '' : (p.className || '');
+        const cls = [baseClass, 'reveal-item', `reveal-delay-${Math.min(i + 2, 4)}`].filter(Boolean).join(' ');
+        let bodyText = p.text;
+        if (isDrop && bodyText.length > 1) {
+          const firstChar = bodyText.charAt(0);
+          const rest = bodyText.slice(1).replace(/^[\s\u00A0]+/, ' ');
+          bodyText = `<span class="drop-cap-plaque">${firstChar}</span>${rest}`;
+        }
+        return `<p class="${cls}">${bodyText}</p>`;
       }).join('');
     }
 
@@ -277,6 +286,9 @@
     stageEl.innerHTML = '';
     railEl.innerHTML = '';
     if (mobileTocList) mobileTocList.innerHTML = '';
+    sceneEls = [];
+    railDots = [];
+    tocButtons = [];
 
     SCENES.forEach((scene, idx) => {
       const el = buildSceneMarkup(scene, idx);
@@ -312,9 +324,10 @@
           if (currentIndex !== idx) {
             goToScene(idx, { scrollIntoView: false });
           }
+          const wasPlaying = audio.voicePlaying;
           const played = await audio.toggleCurrentVoice();
           updateSoundUI();
-          if (!played && !audio.voicePlaying) {
+          if (!wasPlaying && !played && !audio.voicePlaying && !audio.voicePaused) {
             const lbl = vBtn.querySelector('.voice-label');
             const prev = lbl.textContent;
             lbl.textContent = 'Файл озвучки не добавлен';
@@ -456,7 +469,13 @@
     isDesktop = window.innerWidth >= 960;
     document.body.classList.toggle('mode-desktop', isDesktop);
     document.body.classList.toggle('mode-mobile', !isDesktop);
-    if (isDesktop) closeMobileToc();
+    if (isDesktop) {
+      closeMobileToc();
+      sceneEls.forEach((el, i) => {
+        el.classList.toggle('is-active', i === currentIndex);
+        if (i === currentIndex) el.classList.add('is-visible');
+      });
+    }
     syncActiveChrome(currentIndex);
     requestAnimationFrame(updateBeamAnchor);
   }
@@ -485,6 +504,7 @@
             const idx = Number(entry.target.dataset.index);
             if (idx !== currentIndex) {
               currentIndex = idx;
+              sceneEls.forEach((el, i) => el.classList.toggle('is-active', i === idx));
               const scene = SCENES[idx];
               syncActiveChrome(idx);
               atmosphere.setPreset(scene.atmosphere);
@@ -519,13 +539,20 @@
     if (label) label.textContent = audio.enabled ? 'Звук вкл' : 'Звук';
   }
 
-  audio.onVoiceStateChange((playing, sceneId) => {
+  audio.onVoiceStateChange((playing, sceneId, paused = false) => {
     document.querySelectorAll('.voice-control').forEach((btn) => {
-      const match = playing && btn.dataset.voiceScene === sceneId;
-      btn.classList.toggle('is-playing', match);
-      if (!match) btn.style.setProperty('--voice-progress', '0%');
+      const isScene = btn.dataset.voiceScene === sceneId;
+      const isPlaying = Boolean(playing && isScene);
+      const isPaused = Boolean(!playing && paused && isScene);
+      btn.classList.toggle('is-playing', isPlaying);
+      btn.classList.toggle('is-paused', isPaused);
+      if (!isPlaying && !isPaused) {
+        btn.style.setProperty('--voice-progress', '0%');
+      }
       const lbl = btn.querySelector('.voice-label');
-      if (lbl) lbl.textContent = match ? 'Пауза' : 'Озвучка';
+      if (lbl) {
+        lbl.textContent = isPlaying ? 'Пауза' : (isPaused ? 'Продолжить' : 'Озвучка');
+      }
     });
   });
 
@@ -611,13 +638,61 @@
   brandBtn.addEventListener('click', () => goToScene(0));
 
   if (btnFullscreen) {
-    btnFullscreen.addEventListener('click', () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(() => {});
-      } else {
-        document.exitFullscreen?.().catch(() => {});
-      }
-    });
+    const canFullscreen = Boolean(
+      document.fullscreenEnabled ||
+      document.mozFullScreenEnabled ||
+      document.webkitFullscreenEnabled ||
+      document.documentElement.requestFullscreen ||
+      document.documentElement.mozRequestFullScreen ||
+      document.documentElement.webkitRequestFullscreen
+    );
+
+    if (!canFullscreen) {
+      btnFullscreen.style.display = 'none';
+    } else {
+      const getFullscreenEl = () =>
+        document.fullscreenElement ||
+        document.mozFullScreenElement ||
+        document.webkitFullscreenElement ||
+        null;
+
+      const syncFullscreenUI = () => {
+        const isFull = Boolean(getFullscreenEl());
+        btnFullscreen.classList.toggle('is-active', isFull);
+        btnFullscreen.setAttribute('aria-pressed', String(isFull));
+        btnFullscreen.title = isFull ? 'Выйти из полноэкранного режима' : 'Во весь экран';
+        btnFullscreen.setAttribute(
+          'aria-label',
+          isFull ? 'Выйти из полноэкранного режима' : 'Полноэкранный режим'
+        );
+        requestAnimationFrame(updateBeamAnchor);
+      };
+
+      btnFullscreen.addEventListener('click', () => {
+        const docEl = document.documentElement;
+        if (!getFullscreenEl()) {
+          const req = docEl.requestFullscreen || docEl.mozRequestFullScreen || docEl.webkitRequestFullscreen;
+          if (req) {
+            try {
+              const p = req.call(docEl);
+              if (p && typeof p.catch === 'function') p.catch(() => {});
+            } catch {}
+          }
+        } else {
+          const exit = document.exitFullscreen || document.mozCancelFullScreen || document.webkitExitFullscreen;
+          if (exit) {
+            try {
+              const p = exit.call(document);
+              if (p && typeof p.catch === 'function') p.catch(() => {});
+            } catch {}
+          }
+        }
+      });
+
+      document.addEventListener('fullscreenchange', syncFullscreenUI);
+      document.addEventListener('mozfullscreenchange', syncFullscreenUI);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenUI);
+    }
   }
 
   const colophonEl = document.getElementById('colophon-overlay');
@@ -664,7 +739,7 @@
   const shareBtn = document.getElementById('colophon-share');
   if (shareBtn) {
     shareBtn.addEventListener('click', async () => {
-      const shareUrl = 'https://trent775.github.io/theatre-of-memory/';
+      const shareUrl = CANONICAL_URL;
       const shareData = {
         title: 'Театр памяти — Притча о хрустальном сердце',
         text: 'Интерактивная графическая новелла в восьми главах.',
@@ -729,8 +804,22 @@
         goToScene(currentIndex - 1);
       }
     } else if (e.code === 'Space' && currentIndex > 0) {
+      if (e.target && e.target.closest && e.target.closest('button, a, input, [role="button"]')) {
+        return;
+      }
       e.preventDefault();
-      audio.toggleCurrentVoice().then(updateSoundUI);
+      (async () => {
+        if (!audio.enabled) {
+          await audio.enable();
+          updateSoundUI();
+          if (!audio.autoPlayVoice) {
+            await audio.toggleCurrentVoice();
+          }
+          return;
+        }
+        await audio.toggleCurrentVoice();
+        updateSoundUI();
+      })();
     }
   });
 
@@ -742,6 +831,23 @@
     if (e.deltaY > 0) goToScene(currentIndex + 1);
     else goToScene(currentIndex - 1);
     setTimeout(() => { wheelLock = false; }, 780);
+  }, { passive: true });
+
+  // Horizontal touch swipe on Desktop / Tablet landscape
+  let stageTouchX = 0;
+  let stageTouchY = 0;
+  stageEl.addEventListener('touchstart', (e) => {
+    if (!isDesktop || isOverlayOpen() || !e.touches.length) return;
+    stageTouchX = e.touches[0].clientX;
+    stageTouchY = e.touches[0].clientY;
+  }, { passive: true });
+  stageEl.addEventListener('touchend', (e) => {
+    if (!isDesktop || isOverlayOpen() || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - stageTouchX;
+    const dy = e.changedTouches[0].clientY - stageTouchY;
+    if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      goToScene(currentIndex + (dx < 0 ? 1 : -1));
+    }
   }, { passive: true });
 
   window.addEventListener('resize', syncMode);

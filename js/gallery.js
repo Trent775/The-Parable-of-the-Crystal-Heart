@@ -22,10 +22,12 @@ class GalleryController {
     this._bindEvents();
   }
 
-  open(items, startIndex = 0) {
+  open(items, startIndex = 0, opts = {}) {
     this._lastFocus = document.activeElement;
     this.items = items;
     this.index = startIndex;
+    this._onStepHighlight = opts.onStep || null;
+    this._onCloseCleanup = opts.onClose || null;
     this.isOpen = true;
     this._render(false);
     this.el.classList.add('is-open');
@@ -42,6 +44,11 @@ class GalleryController {
     if (this.audio && typeof this.audio.stopCue === 'function') {
       this.audio.stopCue(true);
     }
+    if (typeof this._onCloseCleanup === 'function') {
+      this._onCloseCleanup();
+      this._onCloseCleanup = null;
+      this._onStepHighlight = null;
+    }
     if (this._lastFocus && typeof this._lastFocus.focus === 'function') {
       this._lastFocus.focus();
       this._lastFocus = null;
@@ -52,6 +59,9 @@ class GalleryController {
     if (!this.isOpen || this.items.length <= 1) return;
     this.index = (this.index + delta + this.items.length) % this.items.length;
     this._render(true);
+    if (typeof this._onStepHighlight === 'function') {
+      this._onStepHighlight(this.index);
+    }
     this._playCurrentVoice();
   }
 
@@ -168,25 +178,32 @@ class GalleryController {
       voice: m.voice || null,
     }));
 
+    const openMuralAt = (idx) => {
+      if (murals[idx]) highlight(murals[idx].key);
+      this.open(galleryItems, idx, {
+        onStep: (newIdx) => {
+          if (murals[newIdx]) highlight(murals[newIdx].key);
+        },
+        onClose: clearHighlight,
+      });
+    };
+
     cards.forEach((card, idx) => {
       card.addEventListener('mouseenter', () => highlight(card.dataset.mural));
-      card.addEventListener('mouseleave', clearHighlight);
-      card.addEventListener('click', () => this.open(galleryItems, idx));
+      card.addEventListener('mouseleave', () => { if (!this.isOpen) clearHighlight(); });
+      card.addEventListener('click', () => openMuralAt(idx));
       card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          this.open(galleryItems, idx);
+          openMuralAt(idx);
         }
       });
     });
 
     lines.forEach((btn, idx) => {
       btn.addEventListener('mouseenter', () => highlight(btn.dataset.mural));
-      btn.addEventListener('mouseleave', clearHighlight);
-      btn.addEventListener('click', () => {
-        highlight(btn.dataset.mural);
-        this.open(galleryItems, idx);
-      });
+      btn.addEventListener('mouseleave', () => { if (!this.isOpen) clearHighlight(); });
+      btn.addEventListener('click', () => openMuralAt(idx));
     });
   }
 }

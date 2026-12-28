@@ -7,14 +7,17 @@
   <meta name="description" content="Интерактивная графическая новелла «Театр памяти» — метафорическая притча о хрустальном сердце, терновнике сожалений и праве быть настоящим." />
 
   <!-- Open Graph / Social Preview -->
-  <link rel="canonical" href="https://trent775.github.io/theatre-of-memory/" />
+  <link rel="canonical" href="https://trent775.github.io/The-Parable-of-the-Crystal-Heart/" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://trent775.github.io/theatre-of-memory/" />
+  <meta property="og:url" content="https://trent775.github.io/The-Parable-of-the-Crystal-Heart/" />
   <meta property="og:title" content="Театр памяти — Графическая новелла" />
   <meta property="og:description" content="Притча о хрустальном сердце. Сердце не стало целым. Оно стало настоящим." />
-  <meta property="og:image" content="https://trent775.github.io/theatre-of-memory/assets/og-cover.jpg" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:image" content="https://trent775.github.io/The-Parable-of-the-Crystal-Heart/assets/og-cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://trent775.github.io/theatre-of-memory/assets/og-cover.jpg" />
+  <meta name="twitter:image" content="https://trent775.github.io/The-Parable-of-the-Crystal-Heart/assets/og-cover.jpg" />
   <meta name="theme-color" content="#0B0A0A" />
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
@@ -74,11 +77,17 @@
         </svg>
       </button>
 
-      <button type="button" class="icon-pill btn-fullscreen" id="btn-fullscreen" aria-label="Полноэкранный режим" title="Во весь экран">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
+      <button type="button" class="icon-pill btn-fullscreen" id="btn-fullscreen" aria-label="Полноэкранный режим" aria-pressed="false" title="Во весь экран">
+        <svg class="icon-fs-enter" viewBox="0 0 24 24" aria-hidden="true">
           <polyline points="15 3 21 3 21 9" />
           <polyline points="9 21 3 21 3 15" />
           <line x1="21" y1="3" x2="14" y2="10" />
+          <line x1="3" y1="21" x2="10" y2="14" />
+        </svg>
+        <svg class="icon-fs-exit" viewBox="0 0 24 24" aria-hidden="true">
+          <polyline points="4 14 10 14 10 20" />
+          <polyline points="20 10 14 10 14 4" />
+          <line x1="14" y1="10" x2="21" y2="3" />
           <line x1="3" y1="21" x2="10" y2="14" />
         </svg>
       </button>

@@ -72,11 +72,6 @@ body::before {
   justify-content: space-between;
   z-index: 60;
   background: linear-gradient(to bottom, rgba(11, 10, 10, 0.88) 0%, rgba(11, 10, 10, 0) 100%);
-  pointer-events: none;
-}
-
-.topbar > * {
-  pointer-events: auto;
 }
 
 .brand-btn {
@@ -142,17 +137,36 @@ body::before {
 }
 
 .icon-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  min-width: 38px;
   height: 36px;
   padding: 0 14px;
   font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-soft);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+}
+
+#btn-mixer,
+#btn-fullscreen {
+  width: 38px;
+  padding: 0;
+}
+
+.btn-fullscreen .icon-fs-exit {
+  display: none;
+}
+
+.btn-fullscreen.is-active .icon-fs-enter {
+  display: none;
+}
+
+.btn-fullscreen.is-active .icon-fs-exit {
+  display: block;
 }
 
 .icon-pill svg {
@@ -446,7 +460,7 @@ body::before {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   box-shadow: none;
-  margin-top: clamp(120px, 24vh, 240px);
+  margin-top: clamp(64px, 18vh, 210px);
 }
 
 .cover-kicker {
@@ -965,15 +979,19 @@ body::before {
   color: var(--text-soft);
 }
 
-/* Compact Chiseled Stone Plaque Drop Cap (2 lines high, consistent across chapters) */
-.chapter-prose p.drop-cap::first-letter {
+/* Compact Chiseled Stone Plaque Drop Cap (identical in Firefox, Chrome & Safari) */
+.drop-cap-plaque {
   float: left;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.65rem;
+  height: 2.75rem;
+  margin: 4px 13px 2px 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: 2.35rem;
+  font-size: 1.85rem;
   line-height: 1;
-  margin: 4px 12px 2px 0;
-  padding: 7px 11px 5px;
   color: var(--gold-bright);
   background: linear-gradient(180deg, rgba(36, 31, 26, 0.94) 0%, rgba(16, 14, 12, 0.98) 100%);
   border: 1px solid rgba(186, 156, 106, 0.48);
@@ -1161,7 +1179,6 @@ body::before {
   display: grid;
   place-items: center;
   color: var(--text-soft);
-  backdrop-filter: blur(8px);
 }
 
 .nav-arrow:disabled {
@@ -1211,14 +1228,10 @@ body::before {
   top: 18px;
   left: 24px;
   right: 24px;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  pointer-events: none;
-}
-
-.lightbox-topbar > * {
-  pointer-events: auto;
 }
 
 .lightbox-counter {
@@ -1499,10 +1512,8 @@ body::before {
     0 0 14px rgba(164, 136, 91, 0.14);
 }
 
-.icon-pill:hover,
 .voice-control:hover,
-.nav-arrow:hover:not(:disabled),
-.lightbox-close:hover {
+.nav-arrow:hover:not(:disabled) {
   transform: translateY(-1px);
 }
 
@@ -1726,7 +1737,7 @@ body::before {
   opacity: 0.42;
 }
 
-/* Chapter II: Spotlight focus — dim the other 3 stained-glass windows */
+/* Chapter II: Spotlight focus — dim the other 3 stained-glass windows cleanly */
 .mural-card {
   transition:
     opacity 360ms var(--ease-soft),
@@ -1735,23 +1746,26 @@ body::before {
     box-shadow 420ms var(--ease-soft);
 }
 
-.murals-grid:hover .mural-card:not(:hover),
-.scene[data-scene-id="ch02"]:has(.mural-line-btn:hover) .mural-card:not(.is-highlighted),
-.scene[data-scene-id="ch02"]:has(.mural-card.is-highlighted) .mural-card:not(.is-highlighted) {
-  opacity: 0.42;
-  filter: brightness(0.68) saturate(0.86);
+@media (hover: hover) {
+  .murals-grid:hover .mural-card:not(:hover),
+  .scene[data-scene-id="ch02"]:has(.mural-line-btn:hover) .mural-card:not(.is-highlighted),
+  .scene[data-scene-id="ch02"]:has(.mural-card.is-highlighted) .mural-card:not(.is-highlighted) {
+    opacity: 0.42;
+    filter: brightness(0.68) saturate(0.86);
+  }
 }
 
-/* Chapter I & Chapter VIII: Monumental opening & finale presence on desktop */
+/* Chapter I & Chapter VIII: Monumental opening & finale presence on desktop (0px overflow) */
 @media (min-width: 960px) {
   .scene[data-scene-id="ch01"] .scene-inner,
   .scene[data-scene-id="ch08"] .scene-inner {
-    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.84fr);
+    grid-template-columns: minmax(0, 1.30fr) minmax(0, 0.86fr);
+    padding-bottom: 36px;
   }
 
   .scene[data-scene-id="ch01"] .frame-single,
   .scene[data-scene-id="ch08"] .frame-single {
-    max-height: calc(100vh - 108px);
+    max-height: calc(100vh - 116px);
   }
 
   .scene[data-scene-id="ch01"] .visual-stage::before,
@@ -1772,4 +1786,9 @@ body::before {
   letter-spacing: 0.06em;
   text-transform: none;
   color: var(--gold);
+}
+
+.voice-control.is-paused {
+  border-color: var(--gold);
+  color: var(--text-main);
 }

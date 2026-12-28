@@ -9,7 +9,7 @@
 ---
 
 ### Открыть новеллу
-**[Перейти к чтению →](https://trent775.github.io/theatre-of-memory/)**
+**[Перейти к чтению →](https://trent775.github.io/The-Parable-of-the-Crystal-Heart/)**
 
 ---
 
